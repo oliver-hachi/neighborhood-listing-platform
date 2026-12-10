@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { Routes, Route, Link } from "react-router-dom";
 import PropertyDetails from "./pages/PropertyDetails";
+import AddProperty from "./pages/AddProperty";
 import "./App.css";
 
 interface Property {
@@ -98,6 +99,7 @@ function App() {
             <h1>Neighborhood Listings</h1>
 
             <h2>Available Properties</h2>
+            <Link to="/add-property">Add a Property</Link>
 
             <input
               type="text"
@@ -210,6 +212,7 @@ function App() {
       />
 
       <Route path="/properties/:id" element={<PropertyDetails />} />
+      <Route path="/add-property" element={<AddProperty />} />
     </Routes>
   );
 }
