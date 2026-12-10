@@ -31,6 +31,7 @@ function App() {
   const [properties, setProperties] = useState<Property[]>([]);
   const [searchTerm, setSearchTerm] = useState("");
   const [maxPrice, setMaxPrice] = useState("");
+  const [minPrice, setMinPrice] = useState("");
   const [sponsors, setSponsors] = useState<Sponsor[]>([]);
   const [loading, setLoading] = useState(true);
   const [sponsorLoading, setSponsorLoading] = useState(true);
@@ -71,17 +72,22 @@ function App() {
   }, []);
 
   const filteredProperties = properties.filter((property) => {
-  const search = searchTerm.toLowerCase().trim();
+    const search = searchTerm.toLowerCase().trim();
 
-  const matchesSearch =
-    property.city.toLowerCase().includes(search) ||
-    property.address.toLowerCase().includes(search);
+    const matchesSearch =
+      property.city.toLowerCase().includes(search) ||
+      property.address.toLowerCase().includes(search);
 
-  const matchesPrice =
-    maxPrice === "" || Number(property.price) <= Number(maxPrice);
+    const price = Number(property.price);
 
-  return matchesSearch && matchesPrice;
-});
+    const matchesMinPrice =
+      minPrice === "" || price >= Number(minPrice);
+
+    const matchesMaxPrice =
+      maxPrice === "" || price <= Number(maxPrice);
+
+    return matchesSearch && matchesMinPrice && matchesMaxPrice;
+  });
 
   return (
     <Routes>
@@ -100,6 +106,19 @@ function App() {
               onChange={(e) => setSearchTerm(e.target.value)}
               className="property-search"
             />
+
+            <select
+              value={minPrice}
+              onChange={(e) => setMinPrice(e.target.value)}
+              className="property-search"
+            >
+              <option value="">No Minimum</option>
+              <option value="200000">At least $200,000</option>
+              <option value="300000">At least $300,000</option>
+              <option value="500000">At least $500,000</option>
+              <option value="750000">At least $750,000</option>
+            </select>
+
             <select
               value={maxPrice}
               onChange={(e) => setMaxPrice(e.target.value)}
@@ -109,7 +128,7 @@ function App() {
               <option value="300000">Up to $300,000</option>
               <option value="500000">Up to $500,000</option>
               <option value="750000">Up to $750,000</option>
-             <option value="1000000">Up to $1,000,000</option>
+              <option value="1000000">Up to $1,000,000</option>
             </select>
 
             {loading && <p>Loading properties...</p>}
