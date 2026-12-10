@@ -1,4 +1,5 @@
 
+
 import { useEffect, useState } from "react";
 import { Routes, Route, Link } from "react-router-dom";
 import PropertyDetails from "./pages/PropertyDetails";
@@ -28,6 +29,7 @@ interface Sponsor {
 
 function App() {
   const [properties, setProperties] = useState<Property[]>([]);
+  const [searchTerm, setSearchTerm] = useState("");
   const [sponsors, setSponsors] = useState<Sponsor[]>([]);
   const [loading, setLoading] = useState(true);
   const [sponsorLoading, setSponsorLoading] = useState(true);
@@ -67,6 +69,15 @@ function App() {
     fetchSponsors();
   }, []);
 
+  const filteredProperties = properties.filter((property) => {
+    const search = searchTerm.toLowerCase().trim();
+
+    return (
+      property.city.toLowerCase().includes(search) ||
+      property.address.toLowerCase().includes(search)
+    );
+  });
+
   return (
     <Routes>
       <Route
@@ -77,27 +88,58 @@ function App() {
 
             <h2>Available Properties</h2>
 
+            <input
+              type="text"
+              placeholder="Search by city or address..."
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+              className="property-search"
+            />
+
             {loading && <p>Loading properties...</p>}
             {error && <p>{error}</p>}
 
-            {!loading && !error && properties.length === 0 && (
-              <p>No properties available yet.</p>
+            {!loading && !error && filteredProperties.length === 0 && (
+              <p>No matching properties found.</p>
             )}
 
-            {properties.map((property) => (
-              <article key={property.id}>
-                <h3>{property.title}</h3>
-                <p>${Number(property.price).toLocaleString("en-US")}</p>
-                <p>{property.address}, {property.city}, {property.state}</p>
-                <p>{property.bedrooms} bedrooms · {property.bathrooms} bathrooms</p>
-                <p>{property.square_feet.toLocaleString()} sq. ft.</p>
-                {property.description && <p>{property.description}</p>}
+            <div className="property-grid">
+              {filteredProperties.map((property) => (
+                <article key={property.id} className="property-card">
+                  {property.image_url && (
+                    <img
+                      src={property.image_url}
+                      alt={property.title}
+                      className="property-image"
+                    />
+                  )}
 
-                <Link to={`/properties/${property.id}`}>
-                  View Details
-                </Link>
-              </article>
-            ))}
+                  <div className="property-info">
+                    <h3>{property.title}</h3>
+
+                    <h2>
+                      ${Number(property.price).toLocaleString("en-US")}
+                    </h2>
+
+                    <p>
+                      {property.address}, {property.city}, {property.state}
+                    </p>
+
+                    <p>
+                      {property.bedrooms} bedrooms · {property.bathrooms} bathrooms
+                    </p>
+
+                    <p>
+                      {property.square_feet.toLocaleString()} sq. ft.
+                    </p>
+
+                    <Link to={`/properties/${property.id}`}>
+                      View Details
+                    </Link>
+                  </div>
+                </article>
+              ))}
+            </div>
 
             <section>
               <h2>Our Sponsors</h2>
@@ -116,7 +158,11 @@ function App() {
 
                   {sponsor.website_url && (
                     <p>
-                      <a href={sponsor.website_url} target="_blank" rel="noopener noreferrer">
+                      <a
+                        href={sponsor.website_url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                      >
                         Visit Website
                       </a>
                     </p>
