@@ -1,5 +1,7 @@
 
 import { useEffect, useState } from "react";
+import { Routes, Route, Link } from "react-router-dom";
+import PropertyDetails from "./pages/PropertyDetails";
 import "./App.css";
 
 interface Property {
@@ -66,57 +68,69 @@ function App() {
   }, []);
 
   return (
-    <main>
-      <h1>Neighborhood Listings</h1>
+    <Routes>
+      <Route
+        path="/"
+        element={
+          <main>
+            <h1>Neighborhood Listings</h1>
 
-      <h2>Available Properties</h2>
+            <h2>Available Properties</h2>
 
-      {loading && <p>Loading properties...</p>}
-      {error && <p>{error}</p>}
+            {loading && <p>Loading properties...</p>}
+            {error && <p>{error}</p>}
 
-      {!loading && !error && properties.length === 0 && (
-        <p>No properties available yet.</p>
-      )}
-
-      {properties.map((property) => (
-        <article key={property.id}>
-          <h3>{property.title}</h3>
-          <p>${Number(property.price).toLocaleString("en-US")}</p>
-          <p>{property.address}, {property.city}, {property.state}</p>
-          <p>{property.bedrooms} bedrooms · {property.bathrooms} bathrooms</p>
-          <p>{property.square_feet.toLocaleString()} sq. ft.</p>
-          {property.description && <p>{property.description}</p>}
-        </article>
-      ))}
-
-      <section>
-        <h2>Our Sponsors</h2>
-
-        {sponsorLoading && <p>Loading sponsors...</p>}
-        {sponsorError && <p>{sponsorError}</p>}
-
-        {!sponsorLoading && !sponsorError && sponsors.length === 0 && (
-          <p>No sponsors available yet.</p>
-        )}
-
-        {sponsors.map((sponsor) => (
-          <article key={sponsor.id}>
-            <h3>{sponsor.name}</h3>
-            {sponsor.description && <p>{sponsor.description}</p>}
-
-            {sponsor.website_url && (
-              <p>
-                <a href={sponsor.website_url} target="_blank" rel="noopener noreferrer">
-                  Visit Website
-                </a>
-              </p>
+            {!loading && !error && properties.length === 0 && (
+              <p>No properties available yet.</p>
             )}
-          </article>
-        ))}
-      </section>
-    </main>
+
+            {properties.map((property) => (
+              <article key={property.id}>
+                <h3>{property.title}</h3>
+                <p>${Number(property.price).toLocaleString("en-US")}</p>
+                <p>{property.address}, {property.city}, {property.state}</p>
+                <p>{property.bedrooms} bedrooms · {property.bathrooms} bathrooms</p>
+                <p>{property.square_feet.toLocaleString()} sq. ft.</p>
+                {property.description && <p>{property.description}</p>}
+
+                <Link to={`/properties/${property.id}`}>
+                  View Details
+                </Link>
+              </article>
+            ))}
+
+            <section>
+              <h2>Our Sponsors</h2>
+
+              {sponsorLoading && <p>Loading sponsors...</p>}
+              {sponsorError && <p>{sponsorError}</p>}
+
+              {!sponsorLoading && !sponsorError && sponsors.length === 0 && (
+                <p>No sponsors available yet.</p>
+              )}
+
+              {sponsors.map((sponsor) => (
+                <article key={sponsor.id}>
+                  <h3>{sponsor.name}</h3>
+                  {sponsor.description && <p>{sponsor.description}</p>}
+
+                  {sponsor.website_url && (
+                    <p>
+                      <a href={sponsor.website_url} target="_blank" rel="noopener noreferrer">
+                        Visit Website
+                      </a>
+                    </p>
+                  )}
+                </article>
+              ))}
+            </section>
+          </main>
+        }
+      />
+
+      <Route path="/properties/:id" element={<PropertyDetails />} />
+    </Routes>
   );
 }
 
 export default App;
-
