@@ -1,4 +1,5 @@
 
+
 import { useState, type ChangeEvent, type FormEvent } from "react";
 
 interface PropertyForm {
@@ -45,6 +46,51 @@ function AddProperty() {
     e.preventDefault();
     setMessage("");
     setError("");
+
+    // Check required text fields
+    if (
+      !formData.title.trim() ||
+      !formData.address.trim() ||
+      !formData.city.trim() ||
+      !formData.state.trim()
+    ) {
+      setError("Please fill in all required text fields.");
+      return;
+    }
+
+    // Check required number fields are not empty
+    if (
+      !formData.price.trim() ||
+      !formData.bedrooms.trim() ||
+      !formData.bathrooms.trim() ||
+      !formData.squareFeet.trim()
+    ) {
+      setError("Please fill in all required number fields.");
+      return;
+    }
+
+    const price = Number(formData.price);
+    const bedrooms = Number(formData.bedrooms);
+    const bathrooms = Number(formData.bathrooms);
+    const squareFeet = Number(formData.squareFeet);
+
+    // Validate number fields
+    if (
+      !Number.isFinite(price) ||
+      price <= 0 ||
+      !Number.isInteger(bedrooms) ||
+      bedrooms < 0 ||
+      !Number.isFinite(bathrooms) ||
+      bathrooms < 0 ||
+      !Number.isInteger(squareFeet) ||
+      squareFeet <= 0
+    ) {
+      setError(
+        "Please enter a valid price, bedrooms, bathrooms, and square feet."
+      );
+      return;
+    }
+
     setSubmitting(true);
 
     try {
@@ -54,14 +100,14 @@ function AddProperty() {
           "Content-Type": "application/json",
         },
         body: JSON.stringify({
-          title: formData.title,
-          price: Number(formData.price),
-          address: formData.address,
-          city: formData.city,
-          state: formData.state,
-          bedrooms: Number(formData.bedrooms),
-          bathrooms: Number(formData.bathrooms),
-          squareFeet: Number(formData.squareFeet),
+          title: formData.title.trim(),
+          price,
+          address: formData.address.trim(),
+          city: formData.city.trim(),
+          state: formData.state.trim(),
+          bedrooms,
+          bathrooms,
+          squareFeet,
           imageUrl: formData.imageUrl || null,
           description: formData.description || null,
         }),

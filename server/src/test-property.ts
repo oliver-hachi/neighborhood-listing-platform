@@ -1,4 +1,5 @@
 
+export {};
 const response = await fetch("http://localhost:5000/api/properties", {
   method: "POST",
   headers: {
