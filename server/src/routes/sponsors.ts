@@ -1,14 +1,20 @@
 
+
+import { withPublicRole } from "../utils/withPublicRole.js";
 import { Router } from "express";
-import { pool } from "../db.js";
 
 const router = Router();
 
-// GET all sponsors
+// GET all active sponsors
 router.get("/", async (_req, res) => {
   try {
-    const result = await pool.query(
-      "SELECT * FROM sponsors ORDER BY created_at DESC"
+    const result = await withPublicRole((client) =>
+      client.query(
+        `SELECT id, name, logo_url, website_url, description,
+                created_at, updated_at
+         FROM sponsors
+         ORDER BY created_at DESC`
+      )
     );
 
     res.status(200).json(result.rows);
@@ -18,12 +24,17 @@ router.get("/", async (_req, res) => {
   }
 });
 
-// GET one sponsor by ID
+// GET one active sponsor by ID
 router.get("/:id", async (req, res) => {
   try {
-    const result = await pool.query(
-      "SELECT * FROM sponsors WHERE id = $1",
-      [req.params.id]
+    const result = await withPublicRole((client) =>
+      client.query(
+        `SELECT id, name, logo_url, website_url, description,
+                created_at, updated_at
+         FROM sponsors
+         WHERE id = $1`,
+        [req.params.id]
+      )
     );
 
     if (result.rows.length === 0) {
@@ -39,27 +50,11 @@ router.get("/:id", async (req, res) => {
 });
 
 // POST a new sponsor
-router.post("/", async (req, res) => {
-  try {
-    const { name, logoUrl, websiteUrl, description } = req.body;
-
-    if (!name) {
-      res.status(400).json({ error: "Sponsor name is required" });
-      return;
-    }
-
-    const result = await pool.query(
-      `INSERT INTO sponsors (name, logo_url, website_url, description)
-       VALUES ($1, $2, $3, $4)
-       RETURNING *`,
-      [name, logoUrl || null, websiteUrl || null, description || null]
-    );
-
-    res.status(201).json(result.rows[0]);
-  } catch (error) {
-    console.error("Error creating sponsor:", error);
-    res.status(500).json({ error: "Failed to create sponsor" });
-  }
+// Admin authentication is required before sponsor creation is allowed.
+router.post("/", (_req, res) => {
+  res.status(401).json({
+    error: "Authentication is required to create a sponsor",
+  });
 });
 
 export default router;

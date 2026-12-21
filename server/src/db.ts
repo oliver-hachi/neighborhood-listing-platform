@@ -1,4 +1,3 @@
-
 import pg from "pg";
 import dotenv from "dotenv";
 
@@ -6,10 +5,24 @@ dotenv.config();
 
 const { Pool } = pg;
 
+const requiredEnv = [
+  "DB_USER",
+  "DB_PASSWORD",
+  "DB_HOST",
+  "DB_NAME",
+  "DB_PORT",
+];
+
+for (const key of requiredEnv) {
+  if (!process.env[key]) {
+    throw new Error(`Missing required environment variable: ${key}`);
+  }
+}
+
 export const pool = new Pool({
-  user: process.env.DB_USER || "neighborhood_user",
-  host: process.env.DB_HOST || "localhost",
-  database: process.env.DB_NAME || "neighborhood_db",
-  password: process.env.DB_PASSWORD || "neighborhood_dev_password",
-  port: Number(process.env.DB_PORT) || 5432,
+  user: process.env.DB_USER,
+  host: process.env.DB_HOST,
+  database: process.env.DB_NAME,
+  password: process.env.DB_PASSWORD,
+  port: Number(process.env.DB_PORT),
 });
